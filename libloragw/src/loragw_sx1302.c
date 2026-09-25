@@ -2083,7 +2083,7 @@ int sx1302_parse(lgw_context_t * context, struct lgw_pkt_rx_s * p) {
         p->freq_offset += if_freq_error;
 
         /* Get timestamp correction to be applied to count_us */
-        timestamp_correction = timestamp_counter_correction(context, p->bandwidth, p->datarate, p->coderate, pkt.crc_en, pkt.rxbytenb_modem, RX_DFT_PEAK_MODE_AUTO);
+        timestamp_correction = timestamp_counter_correction(context, p->bandwidth, p->datarate, p->coderate, pkt.crc_en, pkt.rxbytenb_modem, RX_DFT_PEAK_MODE_AUTO, (ifmod == IF_LORA_STD));
 
         /* Compute fine timestamp for packets coming from the modem optimized for fine timestamping, if CRC is OK */
         p->ftime_received = false;
