@@ -115,9 +115,13 @@ int timestamp_counter_get(timestamp_counter_t * self, uint32_t * inst, uint32_t 
 @param crc_en           indicates if CRC is enabled or disabled
 @param payload_length   payload length
 @param dft_peak_mode    DFT peak mode configuration of the modem
+@param std_modem        true if the packet was received by the LoRa service (single-SF)
+                        modem. Fine timestamping only moves the multi-SF modems' latch, so
+                        this modem's timestamp always takes the legacy (end-of-packet)
+                        correction.
 @return The correction to be applied to the packet timestamp, in microseconds
 */
-int32_t timestamp_counter_correction(lgw_context_t * context, uint8_t bandwidth, uint8_t datarate, uint8_t coderate, bool crc_en, uint8_t payload_length, sx1302_rx_dft_peak_mode_t dft_peak_mode);
+int32_t timestamp_counter_correction(lgw_context_t * context, uint8_t bandwidth, uint8_t datarate, uint8_t coderate, bool crc_en, uint8_t payload_length, sx1302_rx_dft_peak_mode_t dft_peak_mode, bool std_modem);
 
 /**
 @brief Configure the SX1302 to output legacy timestamp or precision timestamp

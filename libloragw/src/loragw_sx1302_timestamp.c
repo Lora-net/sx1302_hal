@@ -449,7 +449,7 @@ int timestamp_counter_mode(bool ftime_enable) {
 
 /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
-int32_t timestamp_counter_correction(lgw_context_t * context, uint8_t bandwidth, uint8_t datarate, uint8_t coderate, bool crc_en, uint8_t payload_length, sx1302_rx_dft_peak_mode_t dft_peak_mode) {
+int32_t timestamp_counter_correction(lgw_context_t * context, uint8_t bandwidth, uint8_t datarate, uint8_t coderate, bool crc_en, uint8_t payload_length, sx1302_rx_dft_peak_mode_t dft_peak_mode, bool std_modem) {
     /* Check input parameters */
     CHECK_NULL(context);
     if (IS_LORA_DR(datarate) == false) {
@@ -465,8 +465,17 @@ int32_t timestamp_counter_correction(lgw_context_t * context, uint8_t bandwidth,
         return 0;
     }
 
-    /* Calculate the correction to be applied */
-    if (context->ftime_cfg.enable == false) {
+    /* Calculate the correction to be applied.
+     * The precision correction assumes the end-of-header latch that fine timestamping
+     * configures for the multi-SF modems only (timestamp_counter_mode(): RX_TOP_TIMESTAMP_ENABLE,
+     * "LoRa multi-SF modems"), and adds the payload airtime to reach the end of the packet.
+     * The LoRa service (single-SF) modem keeps its end-of-packet latch, so adding the airtime
+     * made its timestamps late by exactly that airtime: measured on an SX1303 at SF8BW500,
+     * +10.44 ms at 14 B up to +164.04 ms at 254 B, each point the payload airtime + 0.20 ms,
+     * while SF7BW125 on the multi-SF modems stayed within +/-0.02 ms. With fine timestamping
+     * off the service modem measured within +/-0.02 ms at every size, so it takes the legacy
+     * correction either way. */
+    if ((context->ftime_cfg.enable == false) || (std_modem == true)) {
         return legacy_timestamp_correction(bandwidth, datarate, coderate, crc_en, payload_length, dft_peak_mode);
     } else {
         return precision_timestamp_correction(bandwidth, datarate, coderate, crc_en, payload_length);
